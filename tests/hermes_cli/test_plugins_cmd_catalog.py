@@ -605,7 +605,10 @@ def test_memory_category_install_activates_via_memory_provider_not_plugins_enabl
         assert (pc._get_current_memory_provider(), pc._get_enabled_set()) == ("honcho", {"cat-plugin"})
         return
     pc.cmd_install("cat-plugin", enable=enable)
-    assert pc._get_current_memory_provider() == ("cat-plugin" if enable else "")
+    from hermes_cli.config_defaults import DEFAULT_CONFIG
+
+    # A decline leaves the default provider (OraHermes: "oracle") in place.
+    assert pc._get_current_memory_provider() == ("cat-plugin" if enable else DEFAULT_CONFIG["memory"]["provider"])
     assert pc._get_enabled_set() == set()
     assert any("hermes memory setup" in line for line in printed)
     assert not any("plugins enable cat-plugin" in line for line in printed)

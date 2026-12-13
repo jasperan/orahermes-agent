@@ -1268,9 +1268,10 @@ DEFAULT_CONFIG: dict[str, Any] = {
         "user_char_limit": 1375,     # ~500 tokens at 2.75 chars/token
         # Periodic built-in memory review; 0 when an external provider auto-extracts.
         "nudge_interval": 10,
-        # One catalog-installed external provider (honcho, hindsight, supermemory, mem0,
-        # openviking, holographic). Empty = built-in only.
-        "provider": "",
+        # OraHermes: the bundled Oracle AI Database provider (plugins/memory/oracle) archives
+        # every turn and built-in memory write in Oracle and recalls them by meaning. Another
+        # catalog provider (honcho, mem0, ...) replaces it; empty = built-in only.
+        "provider": "oracle",
     },
     # Subagent delegation: `backend` = task-routing strategy ("default": keys below), `backends.<name>` = its settings.
     "delegation": {

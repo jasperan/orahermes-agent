@@ -360,3 +360,12 @@ infografico/
 /pm/.lock.json.lock
 
 apps/desktop/.dist-build*
+
+# OraHermes: local agent/tool output
+dogfood-output/
+docs/plans/
+task_plan.md
+findings.md
+progress.md
+.playwright-mcp/
+gotui/orahermes-tui

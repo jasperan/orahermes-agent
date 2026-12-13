@@ -1,0 +1,9 @@
+name: oracle
+version: 1.0.0
+description: "Oracle AI Database memory: every completed turn and every built-in memory write is archived in Oracle (sessions/messages tables from oracle_setup.sql) and recalled by meaning with Oracle AI Vector Search, by keyword with Oracle Text, or both (hybrid). OraHermes' default memory provider."
+author: OraHermes
+kind: standalone
+requires_env:
+  - ORACLE_DSN
+  - ORACLE_USER
+  - ORACLE_PASSWORD

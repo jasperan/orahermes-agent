@@ -4,6 +4,8 @@ Pure data, split out of ``tests/conftest.py`` to keep it under the file-size
 gate; the fixture itself stays in conftest next to the sandbox it maintains.
 """
 
+import os
+
 
 # ── Credential env-var filter ──────────────────────────────────────────────
 #
@@ -119,8 +121,16 @@ _CREDENTIAL_NAMES = frozenset({
 })
 
 
+# OraHermes: scripts/run_oracle_free_tests.sh points these at a throwaway Oracle schema and sets
+# ORAHERMES_ALLOW_ORACLE_TEST_DB=1; only then do they survive the scrub, so a developer's real
+# database credentials never reach the suite by accident.
+_ORACLE_TEST_DB_ENV = frozenset({"ORACLE_DSN", "ORACLE_USER", "ORACLE_PASSWORD"})
+
+
 def _looks_like_credential(name: str) -> bool:
     """True if env var name matches a credential-shaped pattern."""
+    if name in _ORACLE_TEST_DB_ENV and os.getenv("ORAHERMES_ALLOW_ORACLE_TEST_DB") == "1":
+        return False
     if name in _CREDENTIAL_NAMES:
         return True
     return any(name.endswith(suf) for suf in _CREDENTIAL_SUFFIXES)

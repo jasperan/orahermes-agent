@@ -1049,6 +1049,11 @@ memory:
   # every N user turns. Set to 0 to disable. Only active when memory is enabled.
   nudge_interval: 10        # Nudge every 10 user turns (0 = disabled)
 
+  # OraHermes: archive every turn and built-in memory write in Oracle AI Database
+  # and recall them by meaning (semantic_recall tool). Needs ORACLE_DSN,
+  # ORACLE_USER and ORACLE_PASSWORD in .env. Empty = built-in memory only.
+  provider: oracle
+
 # =============================================================================
 # Session Continuity (Messaging Platforms)
 # =============================================================================

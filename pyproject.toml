@@ -143,6 +143,9 @@ dependencies = [
   # Browser CDP supervisor + browser_dialog import this directly. Keep core
   # so browser tool discovery doesn't fail on lean installs.
   "websockets==15.0.1; python_version >= '3.14'",
+  # OraHermes: Oracle AI Database is the memory and conversation-archive store
+  # (plugins/memory/oracle). Thin mode, pure Python wheels, no Instant Client.
+  "oracledb==26.2.0; python_version >= '3.14'",
   # Engine of the default browser_exec tool (the `browser-use` CLI is a thin
   # wrapper over it). Pure Python, and its pins match Pillow/websockets above,
   # so it rides in the main venv and every install, Desktop bundle included,
@@ -233,6 +236,8 @@ dependencies = [
   "nemo-relay>=0.11,<0.12; ((sys_platform == 'darwin' and platform_machine == 'arm64') or (sys_platform == 'linux' and platform_machine == 'x86_64' and 'android' not in platform_release) or (sys_platform == 'linux' and platform_machine == 'aarch64' and 'android' not in platform_release) or (sys_platform == 'win32' and platform_machine == 'AMD64') or (sys_platform == 'win32' and platform_machine == 'ARM64')) and python_version >= '3.14'",]
 
 [project.optional-dependencies]
+# OraHermes: OCI Generative AI through its OpenAI-compatible endpoint (oci_client.py).
+oracle = ["oci-openai==1.1.0"]
 # High-performance event loop — uvloop replaces the stdlib asyncio loop with
 # a libuv-backed implementation for ~2-4x throughput on uvicorn.  Gated as an
 # optional extra because libuv's ./configure does not run on Android/Termux
