@@ -88,7 +88,7 @@ def cursor() -> Iterator[Any]:
         conn.close()
 
 
-def query_overview() -> Dict[str, Any]:
+def query_overview() -> dict[str, Any]:
     with cursor() as cur:
         cur.execute("SELECT COUNT(*) FROM sessions")
         total_sessions = cur.fetchone()[0]
@@ -110,7 +110,7 @@ def query_overview() -> Dict[str, Any]:
     }
 
 
-def query_sessions() -> List[Dict[str, Any]]:
+def query_sessions() -> list[dict[str, Any]]:
     with cursor() as cur:
         cur.execute("""
             SELECT id, source, model, message_count, tool_call_count,
@@ -129,7 +129,7 @@ def query_sessions() -> List[Dict[str, Any]]:
     ]
 
 
-def query_messages(session_id: Optional[str] = None, limit: int = 100) -> List[Dict[str, Any]]:
+def query_messages(session_id: Optional[str] = None, limit: int = 100) -> list[dict[str, Any]]:
     with cursor() as cur:
         if session_id:
             cur.execute("""
@@ -158,14 +158,14 @@ def query_messages(session_id: Optional[str] = None, limit: int = 100) -> List[D
     ]
 
 
-def query_role_distribution() -> List[Dict[str, Any]]:
+def query_role_distribution() -> list[dict[str, Any]]:
     with cursor() as cur:
         cur.execute("SELECT role, COUNT(*) FROM messages GROUP BY role ORDER BY COUNT(*) DESC")
         rows = cur.fetchall()
     return [{"role": r[0], "count": r[1]} for r in rows]
 
 
-def query_timeline() -> List[Dict[str, Any]]:
+def query_timeline() -> list[dict[str, Any]]:
     """Message count per session in chronological order."""
     with cursor() as cur:
         cur.execute("""
@@ -182,9 +182,9 @@ def query_timeline() -> List[Dict[str, Any]]:
     ]
 
 
-def query_tool_usage() -> List[Dict[str, Any]]:
+def query_tool_usage() -> list[dict[str, Any]]:
     """Extract tool names from tool_calls JSON and count usage."""
-    tool_counts: Dict[str, int] = {}
+    tool_counts: dict[str, int] = {}
     with cursor() as cur:
         cur.execute("""
             SELECT tool_calls FROM messages WHERE tool_calls IS NOT NULL
@@ -201,7 +201,7 @@ def query_tool_usage() -> List[Dict[str, Any]]:
     return [{"tool": k, "count": v} for k, v in sorted(tool_counts.items(), key=lambda x: -x[1])]
 
 
-def query_content_lengths() -> List[Dict[str, Any]]:
+def query_content_lengths() -> list[dict[str, Any]]:
     """Message content length distribution by role."""
     with cursor() as cur:
         cur.execute("""
@@ -212,7 +212,7 @@ def query_content_lengths() -> List[Dict[str, Any]]:
     return [{"role": r[0], "length": r[1]} for r in rows]
 
 
-def query_token_estimates() -> Dict[str, Any]:
+def query_token_estimates() -> dict[str, Any]:
     """Estimate token counts from message content.
 
     Returns per-role totals, per-session breakdown, and grand totals.
@@ -224,8 +224,8 @@ def query_token_estimates() -> Dict[str, Any]:
         """)
         rows = cur.fetchall()
 
-    role_totals: Dict[str, int] = {}
-    session_totals: Dict[str, Dict[str, int]] = {}
+    role_totals: dict[str, int] = {}
+    session_totals: dict[str, dict[str, int]] = {}
     grand_total = 0
 
     for session_id, role, content, tool_calls in rows:
@@ -320,7 +320,7 @@ class DashboardHandler(SimpleHTTPRequestHandler):
         else:
             self.send_error(404)
 
-    def _authorized(self, params: Dict[str, List[str]]) -> bool:
+    def _authorized(self, params: dict[str, list[str]]) -> bool:
         if not DASHBOARD_KEY:
             return True
         supplied = self.headers.get("X-OraHermes-Dashboard-Key", "")

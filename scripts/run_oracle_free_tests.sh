@@ -3,7 +3,11 @@
 #
 # This avoids requiring cloud ORACLE_DSN/ORACLE_USER/ORACLE_PASSWORD values:
 # the script starts or reuses a Docker container, creates an isolated schema,
-# pre-initializes the Oracle session tables, then delegates to run_tests.sh.
+# pre-initializes the Oracle session tables, then runs pytest directly: scripts/run_tests.sh
+# runs every file in a clean environment that drops the ORACLE_* variables.
+#
+#   ORAHERMES_ORACLE_CONTAINER=oracle-agent-db scripts/run_oracle_free_tests.sh \
+#     tests/plugins/memory/test_oracle_store.py tests/plugins/memory/test_oracle_provider.py -q
 
 set -euo pipefail
 
@@ -140,11 +144,10 @@ docker exec -i "$CONTAINER" bash -lc \
   "source /home/oracle/.bashrc 2>/dev/null || true; sqlplus -s / as sysdba" <<SQL
 WHENEVER SQLERROR EXIT SQL.SQLCODE
 ALTER SESSION SET CONTAINER = ${SERVICE};
-CREATE USER ${TEST_USER} IDENTIFIED BY "${TEST_PASSWORD}"
-  DEFAULT TABLESPACE USERS QUOTA UNLIMITED ON USERS;
-GRANT CONNECT, RESOURCE, CTXAPP TO ${TEST_USER};
+-- The database default tablespace: the -lite image and some PDBs have no USERS tablespace.
+CREATE USER ${TEST_USER} IDENTIFIED BY "${TEST_PASSWORD}";
+GRANT CONNECT, RESOURCE, CTXAPP, UNLIMITED TABLESPACE TO ${TEST_USER};
 GRANT CREATE SESSION, CREATE TABLE, CREATE SEQUENCE, CREATE TRIGGER, CREATE PROCEDURE, CREATE VIEW, CREATE TYPE TO ${TEST_USER};
-ALTER USER ${TEST_USER} QUOTA UNLIMITED ON USERS;
 EXIT
 SQL
 
@@ -153,7 +156,7 @@ ORACLE_DSN="$ORACLE_DSN" \
 ORACLE_USER="$TEST_USER" \
 ORACLE_PASSWORD="$TEST_PASSWORD" \
 "$PYTHON" - <<'PY'
-from oracle_state import OracleSessionDB
+from plugins.memory.oracle.store import OracleSessionDB
 
 db = OracleSessionDB()
 db.close()
@@ -164,7 +167,7 @@ ORAHERMES_ALLOW_ORACLE_TEST_DB=1 \
 ORACLE_DSN="$ORACLE_DSN" \
 ORACLE_USER="$TEST_USER" \
 ORACLE_PASSWORD="$TEST_PASSWORD" \
-"$REPO_ROOT/scripts/run_tests.sh" "$@"
+"$PYTHON" -m pytest -p no:cacheprovider "$@"
 status=$?
 set -e
 

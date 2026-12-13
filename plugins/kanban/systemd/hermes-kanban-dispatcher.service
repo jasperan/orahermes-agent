@@ -10,7 +10,7 @@
 # policy forbids long-lived services, etc.). It now invokes the
 # standalone dispatcher via the explicit --force flag, so nobody
 # accidentally keeps two dispatchers racing against the same
-# board backend. Running this unit AND a gateway with
+# kanban.db. Running this unit AND a gateway with
 # dispatch_in_gateway=true is NOT supported.
 
 [Unit]

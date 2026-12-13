@@ -239,17 +239,6 @@ type InlineNode =
   | { type: "link"; text: string; href: string }
   | { type: "br" };
 
-function safeHref(raw: string): string | null {
-  try {
-    const base =
-      typeof window === "undefined" ? "http://localhost" : window.location.origin;
-    const url = new URL(raw.trim(), base);
-    return ["http:", "https:", "mailto:"].includes(url.protocol) ? url.href : null;
-  } catch {
-    return null;
-  }
-}
-
 function parseInline(text: string): InlineNode[] {
   const nodes: InlineNode[] = [];
   // Pattern priority: code > link > bold > italic > bare URL > line break
@@ -336,8 +325,11 @@ function InlineContent({
               </em>
             );
           case "link": {
-            const href = safeHref(node.href);
-            if (!href) {
+            // Security: only render http(s)/mailto links. Other schemes
+            // (javascript:, data:, vbscript:) are dropped to plain text so a
+            // crafted link in agent/message content can't execute on click.
+            const href = node.href.trim();
+            if (!/^(https?:|mailto:)/i.test(href)) {
               return (
                 <HighlightedText
                   key={i}

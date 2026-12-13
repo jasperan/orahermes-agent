@@ -1,5 +1,24 @@
 import os
 
+import httpx
+import pytest
+
+pytest.importorskip("oci_openai", reason="OCI GenAI client is the optional `oracle` extra")
+
+
+class _StubAuth(httpx.Auth):
+    """Stands in for OciUserPrincipalAuth, which reads a real ~/.oci/config profile."""
+
+    def __init__(self, profile_name=None):
+        self.profile_name = profile_name
+
+
+@pytest.fixture(autouse=True)
+def _no_oci_config(monkeypatch):
+    import oci_client
+
+    monkeypatch.setattr(oci_client, "OciUserPrincipalAuth", _StubAuth)
+
 
 def test_create_oci_client_returns_openai_compatible():
     """OCI client must have chat.completions interface."""
