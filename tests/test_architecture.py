@@ -7,13 +7,17 @@ not have to be repeated in agent instructions:
 * persistence is Oracle-only: no product module may use a local SQL database;
 * the tool import chain is acyclic: ``tools/registry.py`` is a leaf, tool modules
   never import their orchestrators at import time;
-* every self-registering tool is reachable through a toolset.
+* every self-registering tool is reachable through a toolset;
+* the pointers named in the root ``CLAUDE.md`` still exist.
 """
 
 import ast
 import os
+import re
 import sys
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -192,3 +196,47 @@ def test_every_registered_tool_belongs_to_a_toolset():
         "tools registered in tools/*.py but listed in no toolset in toolsets.py "
         "(the model can never be offered them):\n  " + "\n  ".join(orphans)
     )
+
+
+_FILE_SUFFIXES = (".py", ".sh", ".sql", ".md")
+
+
+def _code_snippets(markdown: str):
+    """Yield inline code spans and fenced-block lines (shell comments stripped)."""
+    in_fence = False
+    for line in markdown.splitlines():
+        if line.lstrip().startswith("```"):
+            in_fence = not in_fence
+        elif in_fence:
+            yield line.split(" #")[0]
+        else:
+            yield from re.findall(r"`([^`\n]+)`", line)
+
+
+def _repo_paths_named_in(markdown: str):
+    """Yield tokens in code snippets that claim to be paths inside this repo.
+
+    A token counts if it contains a ``/`` and starts at an existing top-level
+    entry, or if it names a script or document (``.py``/``.sh``/``.sql``/``.md``).
+    Placeholders (``<path>``), flags, URLs, DSNs, user config files such as
+    ``config.yaml`` and ``.venv/`` tools are not repo files.
+    """
+    top_level = {entry.name for entry in ROOT.iterdir()}
+    for snippet in _code_snippets(markdown):
+        for token in snippet.split():
+            token = token.lstrip("@").rstrip(".,;)")
+            if not token or token.startswith(("-", ".venv/", "~", "$", "/")):
+                continue
+            if any(ch in token for ch in "<>*{}=:"):
+                continue
+            if token.endswith(_FILE_SUFFIXES) or ("/" in token and token.split("/")[0] in top_level):
+                yield token
+
+
+def test_paths_named_in_claude_md_exist():
+    claude_md = ROOT / "CLAUDE.md"
+    if not claude_md.exists():
+        pytest.skip("CLAUDE.md is absent in this checkout")
+    named = set(_repo_paths_named_in(claude_md.read_text(encoding="utf-8")))
+    missing = sorted(path for path in named if not (ROOT / path).exists())
+    assert not missing, f"CLAUDE.md names paths that do not exist: {missing}"
